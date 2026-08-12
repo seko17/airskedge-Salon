@@ -1,0 +1,47 @@
+<ion-header translucent="true">
+  <ion-toolbar color="dark">
+    <ion-title>AirSkedge Owner</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <section class="hero">
+    <div class="hero__icon-wrap">
+      <ion-icon name="construct" aria-hidden="true"></ion-icon>
+    </div>
+    <p class="eyebrow">Modernization in progress</p>
+    <h1>Latest Ionic, Angular, Capacitor and Firebase foundation is ready.</h1>
+    <p>
+      The original Ionic 3 app has been preserved and the active app shell now runs on modern tooling.
+      Next step is migrating each legacy page and native integration into this new structure.
+    </p>
+  </section>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Current milestone</ion-card-subtitle>
+      <ion-card-title>Modern shell</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        @for (item of migrationItems; track item) {
+          <ion-item>
+            <ion-icon slot="start" name="checkmark-circle" color="primary" aria-hidden="true"></ion-icon>
+            <ion-label>{{ item }}</ion-label>
+          </ion-item>
+        }
+      </ion-list>
+
+      <div class="next-stack">
+        <ion-button fill="outline" color="primary">
+          <ion-icon slot="start" name="phone-portrait" aria-hidden="true"></ion-icon>
+          Capacitor-first
+        </ion-button>
+        <ion-button fill="outline" color="primary">
+          <ion-icon slot="start" name="logo-firebase" aria-hidden="true"></ion-icon>
+          Firebase modular SDK
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
