@@ -1,73 +1,46 @@
-const functions = require('firebase-functions');
+import * as admin from 'firebase-admin';
+import { defineSecret } from 'firebase-functions/params';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import * as sgMail from '@sendgrid/mail';
 
-const admin = require('firebase-admin');
 admin.initializeApp();
 
+const sendgridApiKey = defineSecret('SENDGRID_API_KEY');
 
-const SENDGRID_API_KEY = functions.config().sendgrid.key;
+interface SalonOwnerProfile {
+  email?: string;
+  ownername?: string;
+  name?: string;
+}
 
-const sgMail = require('@sendgrid/mail');
-sgMail.setApiKey(SENDGRID_API_KEY);
+export const welcomeEmail = onDocumentCreated(
+  {
+    document: 'SalonOwnerProfile/{uid}',
+    secrets: [sendgridApiKey]
+  },
+  async (event) => {
+    const profile = event.data?.data() as SalonOwnerProfile | undefined;
 
+    if (!profile?.email) {
+      console.warn('Skipping welcome email because profile email is missing.', {
+        uid: event.params.uid
+      });
+      return;
+    }
 
-export const welcomeEmail = functions.firestore.document('SalonOwnerProfile/{uid}').onCreate ( (snapshot : any) =>{
-  console.log('aaaa',snapshot.data());
-  
-            const msg = {
-                to: snapshot.email,
-                from: 'hello@angularfirebase.com',
-                subject:  'New Follower',
-        
-                templateId: 'd-f7bdfb34e2ec4921b679469f125b77ea',
-              
-                dynamic_template_data: {
-                        subject: 'Welcome to my awesome app',
-                        name: snapshot.ownername
-                }
-                
-            };
-            return sgMail.send(msg)
-        console.log('welcome user')
+    sgMail.setApiKey(sendgridApiKey.value());
 
+    await sgMail.send({
+      to: profile.email,
+      from: 'hello@angularfirebase.com',
+      subject: 'Welcome to AirSkedge',
+      templateId: 'd-f7bdfb34e2ec4921b679469f125b77ea',
+      dynamicTemplateData: {
+        subject: 'Welcome to AirSkedge',
+        name: profile.ownername ?? profile.name ?? 'there'
+      }
+    });
 
-});
-
-// exports.firestoreEmail = functions.firestore
-//     .document('users/{userId}/followers/{followerId}')
-//     .onCreate(event => {
-
-//         const userId = event.params.userId;
-
-//         const db = admin.firestore()
-
-//         return db.collection('users').doc(userId)
-//                  .get()
-//                  .then(doc => {
-
-//                     const user = doc.data()
-
-//                     const msg = {
-//                         to: user.email,
-//                         from: 'hello@angularfirebase.com',
-//                         subject:  'New Follower',
-//                         // text: `Hey ${toName}. You have a new follower!!! `,
-//                         // html: `<strong>Hey ${toName}. You have a new follower!!!</strong>`,
-            
-//                         // custom templates
-//                         templateId: 'your-template-id-1234',
-//                         substitutionWrappers: ['{{', '}}'],
-//                         substitutions: {
-//                           name: user.displayName
-//                           // and other custom properties here
-//                         }
-//                     };
-
-//                     return sgMail.send(msg)
-//                 })
-//                 .then(() => console.log('email sent!') )
-//                 .catch(err => console.log(err) )
-                     
-
-// });
-// Start writing Firebase Functions
-// https://firebase.google.com/docs/functions/typescript
+    console.log('Welcome email sent.', { uid: event.params.uid, email: profile.email });
+  }
+);
